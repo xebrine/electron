@@ -24,6 +24,7 @@ const {
 const path = require("node:path");
 const { Worker: node_worker } = require("node:worker_threads");
 const { xebrine_mpris } = require("./mpris");
+const { xebrine_tray } = require("./tray");
 
 const app_name = "Xebrine";
 const app_id = "com.exerinity.xebrine";
@@ -51,6 +52,7 @@ if (process.platform === "linux") {
 
 let main_window;
 let mpris_service;
+let tray_service;
 let folder_registry_path;
 const folder_registry = new Map();
 const active_scans = new Map();
@@ -330,6 +332,9 @@ function create_window() {
   main_window.loadURL(start_url.toString());
   create_menu();
 
+  tray_service = new xebrine_tray(main_window, icon_path);
+  tray_service.initialize();
+
   main_window.webContents.once("did-finish-load", () => {
     mpris_service = new xebrine_mpris(main_window);
     mpris_service.initialize();
@@ -344,6 +349,8 @@ function create_window() {
     }
     mpris_service?.destroy();
     mpris_service = null;
+    tray_service?.destroy();
+    tray_service = null;
     main_window = null;
   });
 }
@@ -351,11 +358,18 @@ function create_window() {
 ipc_main.on("xebrine:state", (event, state) => {
   if (!is_internal_sender(event)) return;
   mpris_service?.update_state(state);
+  tray_service?.update_state(state);
 });
 
 ipc_main.on("xebrine:artwork", (event, track_id, data_url) => {
   if (!is_internal_sender(event)) return;
   mpris_service?.set_artwork(track_id, data_url);
+});
+
+ipc_main.on("xebrine:tray-icon", (event, data_url) => {
+  if (!is_internal_sender(event)) return;
+  if (typeof data_url !== "string") return;
+  tray_service?.set_image(data_url);
 });
 
 function create_menu() {
@@ -379,6 +393,9 @@ function create_menu() {
       ],
     },
   ];
+  if (process.platform === "darwin") {
+    template.splice(0, 1, { role: "appMenu" }, { role: "editMenu" });
+  }
 
   menu.setApplicationMenu(menu.buildFromTemplate(template));
 }

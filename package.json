@@ -1,6 +1,6 @@
 {
   "name": "xebrine-desktop",
-  "version": "2.0.0",
+  "version": "3.0.1",
   "private": true,
   "description": "Music Player",
   "author": "exerinity <me@exerinity.com>",
@@ -12,7 +12,8 @@
     "icons": "node scripts/gen-icons.mjs",
     "dist": "npm run icons && electron-builder --linux --win",
     "dist:linux": "npm run icons && electron-builder --linux",
-    "dist:win": "npm run icons && electron-builder --win"
+    "dist:win": "npm run icons && electron-builder --win",
+    "dist:mac": "npm run icons && electron-builder --mac --x64 -c.npmRebuild=false"
   },
   "dependencies": {
     "mediainfo.js": "^0.3.8",
@@ -34,6 +35,7 @@
       "preload.js",
       "scan_worker.js",
       "mpris.js",
+      "tray.js",
       "package.json"
     ],
     "extraResources": [
@@ -66,6 +68,16 @@
         "portable"
       ],
       "icon": "build/icon.ico"
+    },
+    "mac": {
+      "target": [
+        "tar.gz"
+      ],
+      "category": "public.app-category.music",
+      "icon": "build/icon.png",
+      "files": [
+        "!node_modules/abstract-socket"
+      ]
     },
     "nsis": {
       "oneClick": false,

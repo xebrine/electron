@@ -29,6 +29,7 @@ context_bridge.exposeInMainWorld("xebrineShell", {
 
   updateState: (state) => ipc_renderer.send("xebrine:state", state),
   setArtwork: (track_id, data_url) => ipc_renderer.send("xebrine:artwork", track_id, data_url),
+  setTrayIcon: (data_url) => ipc_renderer.send("xebrine:tray-icon", data_url),
 
   onControl: (callback) => {
     ipc_renderer.on(control_channel, (_event, control, payload) => callback(control, payload));
